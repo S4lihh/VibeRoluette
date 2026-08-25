@@ -2,119 +2,160 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vibe Roulette | Müzik Keşfi</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vibe Roulette</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <div class="blob-container" id="blob-container">
-        <div class="blob blob-1" id="blob1"></div>
-        <div class="blob blob-2" id="blob2"></div>
-        <div class="blob blob-3" id="blob3"></div>
+    <!-- Derin Ortam Işıkları -->
+    <div class="ambient-bg">
+        <div class="ambient-glow glow-1" id="glow-1"></div>
+        <div class="ambient-glow glow-2" id="glow-2"></div>
     </div>
 
-    <main class="app-card" id="app-card">
-        <!-- Header & Favoriler -->
-        <header class="header">
-            <div class="header-top">
-                <div class="logo">
-                    <div class="custom-logo">
-                        <div class="logo-ring"></div>
-                        <div class="logo-core"></div>
-                    </div>
-                    <h1>Vibe Roulette</h1>
+    <!-- Uygulama Kapsayıcısı -->
+    <div class="app-shell">
+        
+        <!-- Masaüstü Sidebar -->
+        <aside class="sidebar-glass">
+            <div class="brand">
+                <div class="brand-logo">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1ed760" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
                 </div>
-                <button id="open-favs-btn" class="fav-header-btn">
-                    <svg class="icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="#ff007f" stroke="#ff007f" stroke-width="2">
-                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                    </svg>
-                    <span>Favoriler</span>
+                <h2>Vibe<span>Roulette</span></h2>
+            </div>
+
+            <div class="sidebar-section">
+                <span class="section-title">MÜZİK TÜRLERİ</span>
+                <div class="genre-list" id="genre-container">
+                    <button class="genre-btn active" data-genre="all">Tüm Türler</button>
+                    <button class="genre-btn" data-genre="pop">Pop</button>
+                    <button class="genre-btn" data-genre="rap">Rap / Hip-Hop</button>
+                    <button class="genre-btn" data-genre="rock">Rock</button>
+                    <button class="genre-btn" data-genre="edm">Elektronik / EDM</button>
+                    <button class="genre-btn" data-genre="indie">Indie / Alternatif</button>
+                    <button class="genre-btn" data-genre="rnb">R&B / Soul</button>
+                    <button class="genre-btn" data-genre="jazz">Jazz / Caz</button>
+                    <button class="genre-btn" data-genre="classical">Klasik Müzik</button>
+                    <button class="genre-btn" data-genre="funk">Funk / Disco</button>
+                    <button class="genre-btn" data-genre="metal">Metal</button>
+                    <button class="genre-btn" data-genre="lofi">Lo-Fi / Chill</button>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <button id="open-favs-btn" class="fav-trigger-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                    <span class="label">Favori Arşivim</span>
                     <span id="fav-count" class="fav-badge">0</span>
                 </button>
             </div>
-            <p class="subtitle">Ruh haline uygun şarkıyı keşfetmek için buraya dokun.</p>
-        </header>
+        </aside>
 
-        <!-- Türler -->
-        <section class="genres-section">
-            <div class="genre-pills">
-                <button class="pill active" data-genre="all">Tümü</button>
-                <button class="pill" data-genre="pop">Pop</button>
-                <button class="pill" data-genre="rock">Rock</button>
-                <button class="pill" data-genre="rap">Rap / Hip-Hop</button>
-                <button class="pill" data-genre="edm">Electronic / EDM</button>
-                <button class="pill" data-genre="indie">Indie & Alternative</button>
-                <button class="pill" data-genre="metal">Metal</button>
-                <button class="pill" data-genre="rnb">R&B / Soul</button>
-                <button class="pill" data-genre="jazz">Jazz & Blues</button>
-                <button class="pill" data-genre="lofi">Chill & Lofi</button>
+        <!-- Ana Sahne -->
+        <main class="main-viewport">
+            
+            <!-- Mobil Üst Bar -->
+            <header class="mobile-header">
+                <div class="brand">
+                    <div class="brand-logo">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1ed760" stroke-width="2.5"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                    </div>
+                    <h2>Vibe<span>Roulette</span></h2>
+                </div>
+                <button id="mobile-fav-btn" class="icon-pill">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                    <span id="fav-count-mobile">0</span>
+                </button>
+            </header>
+
+            <!-- Mobil Tür Kaydırma Çubuğu -->
+            <div class="mobile-genre-bar">
+                <div class="genre-chips-scroll">
+                    <button class="chip active" data-genre="all">Tümü</button>
+                    <button class="chip" data-genre="pop">Pop</button>
+                    <button class="chip" data-genre="rap">Rap</button>
+                    <button class="chip" data-genre="rock">Rock</button>
+                    <button class="chip" data-genre="edm">EDM</button>
+                    <button class="chip" data-genre="indie">Indie</button>
+                    <button class="chip" data-genre="rnb">R&B</button>
+                    <button class="chip" data-genre="jazz">Jazz</button>
+                    <button class="chip" data-genre="classical">Klasik</button>
+                    <button class="chip" data-genre="funk">Funk</button>
+                    <button class="chip" data-genre="metal">Metal</button>
+                    <button class="chip" data-genre="lofi">Lo-Fi</button>
+                </div>
             </div>
-        </section>
 
-        <!-- Dynamic Interactive Player Frame -->
-        <section class="player-section">
-            <div id="player-container" class="player-container">
+            <!-- Sahne Kartı -->
+            <section class="stage-glass-card" id="stage-card">
                 
-                <!-- Varsayılan Ekran -->
-                <div id="player-placeholder" class="placeholder">
-                    <div class="placeholder-icon">🎵</div>
-                    <p>Yeni bir şarkı keşfetmeye hazır mısın?</p>
-                </div>
-
-                <!-- Arama Ekranı: Plak + Equalizer + Frekans Sayacı -->
-                <div id="loading-view" class="loading-wrapper hidden">
-                    <div class="visualizer-box">
-                        <!-- Dönen Mini Vinyl -->
-                        <div class="mini-vinyl">
-                            <div class="vinyl-grooves"></div>
-                            <div class="vinyl-center"></div>
-                        </div>
-
-                        <!-- Equalizer Barları -->
-                        <div class="eq-bars">
-                            <span class="bar bar-1"></span>
-                            <span class="bar bar-2"></span>
-                            <span class="bar bar-3"></span>
-                            <span class="bar bar-4"></span>
-                            <span class="bar bar-5"></span>
+                <div class="stage-content">
+                    <!-- Albüm Kapağı & Efekt Alanı -->
+                    <div class="cover-wrapper" id="cover-wrapper">
+                        <div class="radar-pulse"></div>
+                        <div class="cover-container" id="cover-container">
+                            <div class="empty-cover-placeholder" id="empty-cover">
+                                <div class="eq-loader hidden" id="eq-loader">
+                                    <span></span><span></span><span></span><span></span>
+                                </div>
+                                <svg id="default-vinyl-icon" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle></svg>
+                            </div>
+                            <img id="main-cover" src="" alt="Album Cover" class="hidden">
                         </div>
                     </div>
 
-                    <!-- Frekans Taraması Readout -->
-                    <div class="tuner-status">
-                        <span id="freq-meter" class="freq-meter">104.2 MHz</span>
-                        <p id="loading-text" class="loading-text">frekans taranıyor...</p>
+                    <!-- Detaylar & Kontroller -->
+                    <div class="details-container">
+                        <div class="status-pill" id="status-pill">
+                            <span class="status-dot"></span>
+                            <span id="status-text">Hazır</span>
+                        </div>
+
+                        <div class="track-text-group">
+                            <h1 id="track-name">Frekansı Yakala</h1>
+                            <p id="artist-name">Bir tür seç ve arama butonuna bas</p>
+                        </div>
+
+                        <!-- Ses Çalar Alanı -->
+                        <div id="player-zone" class="player-zone hidden">
+                            <audio id="audio-element" controls preload="auto"></audio>
+                            <div class="quick-actions">
+                                <button id="heart-btn" class="action-btn-glass" title="Favorilere Ekle">
+                                    <svg class="heart-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                                </button>
+                                <button id="share-btn" class="action-btn-glass" title="Bağlantıyı Kopyala">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Ana Aksiyon Butonu -->
+                        <div class="action-bar">
+                            <button id="spin-btn" class="spin-main-btn">
+                                <svg class="spin-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><polyline points="4 4 9 4 9 9"></polyline></svg>
+                                <span class="spin-label">RASTGELE ŞARKI BUL</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Yenilenmiş Şarkı Oynatıcı Çerçevesi -->
-                <div id="spotify-player" class="spotify-wrapper hidden"></div>
-            </div>
-        </section>
+            </section>
+        </main>
+    </div>
 
-        <!-- Alt Orta: Arama Butonu -->
-        <div class="action-section">
-            <button id="spin-btn" class="spin-button">
-                <span class="btn-text">ŞARKI BUL</span>
-            </button>
-        </div>
-    </main>
-
-    <!-- Favoriler Penceresi -->
-    <div id="fav-modal" class="modal-overlay hidden">
-        <div class="modal-content">
+    <!-- Favoriler Modalı -->
+    <div id="fav-modal" class="modal-backdrop hidden">
+        <div class="modal-sheet-glass">
             <div class="modal-header">
-                <div class="modal-title-wrap">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="#ff007f" stroke="#ff007f" stroke-width="2">
-                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                    </svg>
-                    <h2>Favori Şarkılarım</h2>
-                </div>
-                <button id="close-favs-btn" class="close-btn">&times;</button>
+                <h3>Favori Parçalarım</h3>
+                <button id="close-modal-btn" class="modal-close">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
             </div>
-            <div id="fav-list" class="fav-list"></div>
+            <div id="fav-list-container" class="fav-list"></div>
         </div>
     </div>
 
