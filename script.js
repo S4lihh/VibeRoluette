@@ -1,299 +1,272 @@
+// DOM Elementleri
 const spinBtn = document.getElementById('spin-btn');
-const playerContainer = document.getElementById('player-container');
-const placeholder = document.getElementById('player-placeholder');
-const loadingView = document.getElementById('loading-view');
-const loadingText = document.getElementById('loading-text');
-const freqMeter = document.getElementById('freq-meter');
-const blobContainer = document.getElementById('blob-container');
-const spotifyPlayer = document.getElementById('spotify-player');
-const pills = document.querySelectorAll('.pill');
+const spinLabel = spinBtn.querySelector('.spin-label');
+const stageCard = document.getElementById('stage-card');
+const coverContainer = document.getElementById('cover-container');
+const mainCover = document.getElementById('main-cover');
+const emptyCover = document.getElementById('empty-cover');
+const defaultVinylIcon = document.getElementById('default-vinyl-icon');
+const eqLoader = document.getElementById('eq-loader');
 
-const blob1 = document.getElementById('blob1');
-const blob2 = document.getElementById('blob2');
-const blob3 = document.getElementById('blob3');
+const trackName = document.getElementById('track-name');
+const artistName = document.getElementById('artist-name');
+const statusText = document.getElementById('status-text');
+const playerZone = document.getElementById('player-zone');
+const audioElement = document.getElementById('audio-element');
+const heartBtn = document.getElementById('heart-btn');
+const shareBtn = document.getElementById('share-btn');
+
+const desktopGenreBtns = document.querySelectorAll('.genre-btn');
+const mobileGenreChips = document.querySelectorAll('.chip');
 
 const openFavsBtn = document.getElementById('open-favs-btn');
-const closeFavsBtn = document.getElementById('close-favs-btn');
+const mobileFavBtn = document.getElementById('mobile-fav-btn');
+const closeModalBtn = document.getElementById('close-modal-btn');
 const favModal = document.getElementById('fav-modal');
-const favList = document.getElementById('fav-list');
-const favCount = document.getElementById('fav-count');
+const favListContainer = document.getElementById('fav-list-container');
+const favCountBadge = document.getElementById('fav-count');
+const favCountMobile = document.getElementById('fav-count-mobile');
 
 let selectedGenre = 'all';
 let currentTrack = null;
-let favorites = JSON.parse(localStorage.getItem('vibes_favorites')) || [];
-let playedHistory = JSON.parse(localStorage.getItem('vibes_played_history')) || [];
+let favorites = JSON.parse(localStorage.getItem('vibes_favorites_v4')) || [];
+let playedTrackIds = new Set(JSON.parse(localStorage.getItem('vibes_played_ids_v4')) || []);
 
-// Arama Esnasında Değişen Durum Metinleri
-const loadingPhrases = [
-    "frekans taranıyor...",
-    "akustik iz eşleşiyor...",
-    "doğru tını yakalandı..."
-];
-
-const genreColors = {
-    all:   ['#1db954', '#7b2cbf', '#ff007f'],
-    pop:   ['#ff007f', '#ff758c', '#7b2cbf'],
-    rock:  ['#e63946', '#ff5400', '#111111'],
-    rap:   ['#ffb703', '#fb8500', '#8338ec'],
-    edm:   ['#00f5d4', '#00bbf9', '#f15bb5'],
-    indie: ['#4ea8de', '#560bad', '#3a0ca3'],
-    metal: ['#d90429', '#343a40', '#9d0208'],
-    rnb:   ['#9b5de5', '#f15bb5', '#3a0ca3'],
-    jazz:  ['#ffb703', '#d4a373', '#ccd5ae'],
-    lofi:  ['#a8dadc', '#457b9d', '#e07a5f']
+// 12 GENİŞ VE POPÜLER ŞARKI HAVUZU
+const genreQueries = {
+    all: ['Billboard Hot 100', 'Global Chart Hits', 'The Weeknd', 'Taylor Swift', 'Dua Lipa', 'Bruno Mars', 'Coldplay', 'Drake', 'Eminem', 'Rihanna', 'Ed Sheeran', 'Post Malone', 'Kendrick Lamar', 'Billie Eilish'],
+    pop: ['Top Pop Songs', 'Pop Hits 2024', 'Taylor Swift', 'Dua Lipa', 'Ariana Grande', 'Billie Eilish', 'Olivia Rodrigo', 'Harry Styles', 'Katy Perry', 'Lady Gaga', 'Bruno Mars', 'Beyoncé', 'Justin Bieber'],
+    rap: ['Top Hip Hop Hits', 'Rap Classics', 'Drake', 'Eminem', 'Kendrick Lamar', 'Travis Scott', 'Kanye West', '21 Savage', 'J. Cole', 'Post Malone', '50 Cent', 'Tupac', 'Jay-Z'],
+    rock: ['Classic Rock Hits', 'Queen', 'Nirvana', 'AC/DC', 'Guns N Roses', 'Linkin Park', 'Red Hot Chili Peppers', 'Coldplay', 'Metallica', 'Arctic Monkeys', 'Foo Fighters', 'The Beatles'],
+    edm: ['EDM Hits', 'Calvin Harris', 'David Guetta', 'Avicii', 'Tiësto', 'Swedish House Mafia', 'Martin Garrix', 'Daft Punk', 'Kygo', 'Skrillex', 'Marshmello'],
+    indie: ['Indie Rock Hits', 'Arctic Monkeys', 'The Neighbourhood', 'Lana Del Rey', 'Tame Impala', 'Hozier', 'The 1975', 'Gorillaz', 'Florence and the Machine', 'Radiohead'],
+    rnb: ['Top R&B Hits', 'The Weeknd', 'Frank Ocean', 'SZA', 'Beyoncé', 'Alicia Keys', 'Usher', 'Bruno Mars', 'Daniel Caesar', 'H.E.R.', 'John Legend'],
+    jazz: ['Miles Davis', 'John Coltrane', 'Chet Baker', 'Ella Fitzgerald', 'Louis Armstrong', 'Bill Evans', 'Jazz Essentials', 'Norah Jones', 'Dave Brubeck', 'Frank Sinatra', 'Nina Simone'],
+    classical: ['Mozart', 'Beethoven', 'Chopin', 'Johann Sebastian Bach', 'Vivaldi', 'Tchaikovsky', 'Classical Essentials', 'Ludovico Einaudi', 'Debussy'],
+    funk: ['Daft Punk', 'Earth Wind & Fire', 'Stevie Wonder', 'Bruno Mars', 'Jamiroquai', 'Funk Classics', 'Kool & The Gang', 'Bee Gees', 'Chic'],
+    metal: ['Heavy Metal Hits', 'Metallica', 'Iron Maiden', 'Rammstein', 'Slipknot', 'System of a Down', 'Megadeth', 'Pantera', 'Avenged Sevenfold', 'Black Sabbath'],
+    lofi: ['Best Lofi Beats', 'Lofi Hip Hop', 'Chill Beats', 'Chillhop Essentials', 'Lofi Study']
 };
 
-const icons = {
-    heartOutline: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>`,
-    heartSolid: `<svg width="16" height="16" viewBox="0 0 24 24" fill="#ff007f" stroke="#ff007f" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>`,
-    play: `<svg width="13" height="13" viewBox="0 0 24 24" fill="#ffffff"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>`,
-    trash: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ff4d4d" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`
-};
+updateFavBadges();
 
-updateFavCount();
-
-pills.forEach(pill => {
-    pill.addEventListener('click', () => {
-        pills.forEach(p => p.classList.remove('active'));
-        pill.classList.add('active');
-        selectedGenre = pill.getAttribute('data-genre');
-        updateDynamicBackground(selectedGenre);
+// Tür Seçimleri
+desktopGenreBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        desktopGenreBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedGenre = btn.getAttribute('data-genre');
+        syncMobileChip(selectedGenre);
     });
 });
 
-const genreTerms = {
-    all: ['top hits 2024', 'popular songs', 'billboard hot 100', 'global top hits'],
-    pop: ['pop hits 2024', 'top pop songs', 'popular pop'],
-    rock: ['classic rock hits', 'top rock songs', 'popular rock'],
-    rap: ['top hip hop', 'rap hits', 'popular trap'],
-    edm: ['top edm', 'electronic hits', 'dance festival hits'],
-    indie: ['indie hits', 'popular indie alternative', 'trending indie'],
-    metal: ['heavy metal classics', 'top metal songs'],
-    rnb: ['top rnb hits', 'soul classics', 'popular r&b'],
-    jazz: ['best jazz songs', 'smooth jazz hits'],
-    lofi: ['best lofi beats', 'chillhop hits']
-};
+mobileGenreChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+        mobileGenreChips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        selectedGenre = chip.getAttribute('data-genre');
+        syncDesktopBtn(selectedGenre);
+    });
+});
 
+function syncMobileChip(genre) {
+    mobileGenreChips.forEach(c => c.classList.toggle('active', c.getAttribute('data-genre') === genre));
+}
+
+function syncDesktopBtn(genre) {
+    desktopGenreBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-genre') === genre));
+}
+
+// Efektli Şarkı Arama
 spinBtn.addEventListener('click', async () => {
+    // 1. Arama Efektlerini Başlat
     spinBtn.disabled = true;
-    spinBtn.innerHTML = '<span class="btn-text">ARANIYOR...</span>';
+    spinLabel.innerText = 'ARANIYOR...';
+    statusText.innerText = 'Frekans Taranıyor';
+    
+    stageCard.classList.add('is-searching');
+    mainCover.classList.add('hidden');
+    emptyCover.classList.remove('hidden');
+    defaultVinylIcon.classList.add('hidden');
+    eqLoader.classList.remove('hidden');
 
-    // Ortam Efektini Başlat (Arka plan bulutları canlanır)
-    blobContainer.classList.add('active-search');
-    placeholder.classList.add('hidden');
-    spotifyPlayer.classList.add('hidden');
-    loadingView.classList.remove('hidden');
-    playerContainer.classList.add('searching');
+    trackName.innerText = 'Aranıyor...';
+    artistName.innerText = 'Popüler parça getiriliyor';
 
-    let phraseIndex = 0;
-    loadingText.innerText = loadingPhrases[0];
-
-    // Frekans Sayacını Dinamik Olarak Değiştir (Radyo Taraması Efekti)
-    const freqInterval = setInterval(() => {
-        const randomFreq = (88 + Math.random() * 20).toFixed(1);
-        freqMeter.innerText = `${randomFreq} MHz`;
-    }, 100);
-
-    const textInterval = setInterval(() => {
-        phraseIndex = (phraseIndex + 1) % loadingPhrases.length;
-        loadingText.innerText = loadingPhrases[phraseIndex];
-    }, 500);
-
-    const terms = genreTerms[selectedGenre] || genreTerms.all;
-    const randomTerm = terms[Math.floor(Math.random() * terms.length)];
+    const queries = genreQueries[selectedGenre] || genreQueries.all;
+    const randomQuery = queries[Math.floor(Math.random() * queries.length)];
 
     try {
-        const response = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(randomTerm)}&entity=song&limit=100`);
+        const response = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(randomQuery)}&entity=song&limit=120`);
         const data = await response.json();
+        
         const validTracks = data.results.filter(t => t.previewUrl);
+        let unplayedTracks = validTracks.filter(t => !playedTrackIds.has(t.trackId));
 
+        if (unplayedTracks.length === 0) {
+            playedTrackIds.clear();
+            unplayedTracks = validTracks;
+        }
+
+        // Efektin hissedilmesi için çok kısa bir gecikme
         setTimeout(() => {
-            clearInterval(freqInterval);
-            clearInterval(textInterval);
+            if (unplayedTracks.length > 0) {
+                currentTrack = unplayedTracks[Math.floor(Math.random() * unplayedTracks.length)];
+                playedTrackIds.add(currentTrack.trackId);
+                localStorage.setItem('vibes_played_ids_v4', JSON.stringify([...playedTrackIds]));
 
-            // Ortam Efektlerini Kapat
-            blobContainer.classList.remove('active-search');
-            loadingView.classList.add('hidden');
-            playerContainer.classList.remove('searching');
-
-            if (validTracks.length > 0) {
-                currentTrack = selectSmartTrack(validTracks);
-                renderPlayer(currentTrack);
-                updateDynamicBackground(selectedGenre);
+                displayTrack(currentTrack);
             } else {
-                alert("Şarkı bulunamadı, tekrar deneyin.");
-                placeholder.classList.remove('hidden');
+                trackName.innerText = 'Şarkı Bulunamadı';
+                artistName.innerText = 'Lütfen tekrar deneyin';
+                statusText.innerText = 'Hata';
             }
 
-            spinBtn.disabled = false;
-            spinBtn.innerHTML = '<span class="btn-text">ŞARKI BUL</span>';
-        }, 1600);
+            stopSearchEffects();
+        }, 700);
 
     } catch (err) {
-        clearInterval(freqInterval);
-        clearInterval(textInterval);
-        blobContainer.classList.remove('active-search');
-        loadingView.classList.add('hidden');
-        playerContainer.classList.remove('searching');
-        placeholder.classList.remove('hidden');
-        console.error("Arama hatası:", err);
-        alert("Bağlantı hatası yaşandı.");
-        spinBtn.disabled = false;
-        spinBtn.innerHTML = '<span class="btn-text">ŞARKI BUL</span>';
+        trackName.innerText = 'Bağlantı Hatası';
+        artistName.innerText = 'İnternet erişiminizi kontrol edin';
+        statusText.innerText = 'Hata';
+        stopSearchEffects();
     }
 });
 
-function selectSmartTrack(tracks) {
-    let availableTracks = tracks.filter(t => !playedHistory.includes(t.trackId));
-
-    if (availableTracks.length === 0) {
-        playedHistory = [];
-        availableTracks = tracks;
-    }
-
-    const topPopularLimit = Math.max(3, Math.floor(availableTracks.length * 0.35));
-    const popularPool = availableTracks.slice(0, topPopularLimit);
-    const widerPool = availableTracks.slice(topPopularLimit);
-
-    let chosenTrack;
-
-    if (Math.random() < 0.75 && popularPool.length > 0) {
-        chosenTrack = popularPool[Math.floor(Math.random() * popularPool.length)];
-    } else if (widerPool.length > 0) {
-        chosenTrack = widerPool[Math.floor(Math.random() * widerPool.length)];
-    } else {
-        chosenTrack = availableTracks[Math.floor(Math.random() * availableTracks.length)];
-    }
-
-    playedHistory.push(chosenTrack.trackId);
-    if (playedHistory.length > 80) playedHistory.shift();
-    localStorage.setItem('vibes_played_history', JSON.stringify(playedHistory));
-
-    return chosenTrack;
+function stopSearchEffects() {
+    stageCard.classList.remove('is-searching');
+    eqLoader.classList.add('hidden');
+    defaultVinylIcon.classList.remove('hidden');
+    spinBtn.disabled = false;
+    spinLabel.innerText = 'RASTGELE ŞARKI BUL';
 }
 
-function updateDynamicBackground(genre) {
-    const colors = genreColors[genre] || genreColors.all;
-    blob1.style.background = colors[0];
-    blob2.style.background = colors[1];
-    blob3.style.background = colors[2];
+function getHighResArtwork(url) {
+    if (!url) return '';
+    return url.replace(/\/100x100[a-z0-9\-]*\./i, '/600x600bb.');
 }
 
-/* YENİLENMİŞ ELEGANT ŞARKI ÇERÇEVESİ (KAPAĞIN ARKASINDAN ÇIKAN MİNİ PLAK) */
-function renderPlayer(track) {
-    const artworkUrl = track.artworkUrl100.replace('100x100bb', '300x300bb');
-    const isFav = favorites.some(item => item.trackId === track.trackId);
+// Şarkıyı Ekrana Pop-In Efektiyle Basma
+function displayTrack(track) {
+    const artworkUrl = getHighResArtwork(track.artworkUrl100 || track.artworkUrl60);
 
-    spotifyPlayer.classList.remove('hidden');
+    mainCover.src = artworkUrl;
+    
+    mainCover.onload = () => {
+        emptyCover.classList.add('hidden');
+        mainCover.classList.remove('hidden');
+        mainCover.classList.remove('track-pop-in');
+        void mainCover.offsetWidth; // Trigger Reflow
+        mainCover.classList.add('track-pop-in');
+    };
 
-    spotifyPlayer.innerHTML = `
-        <div class="track-card">
-            <div class="track-cover-wrap">
-                <div class="peek-vinyl">
-                    <div class="peek-vinyl-core"></div>
-                </div>
-                <img class="track-cover" src="${artworkUrl}" alt="${track.trackName}">
-            </div>
+    mainCover.onerror = () => {
+        mainCover.classList.add('hidden');
+        emptyCover.classList.remove('hidden');
+    };
 
-            <div class="track-details">
-                <span class="track-badge">ŞİMDİ ÇALIYOR</span>
-                <h3 class="track-title">${track.trackName}</h3>
-                <p class="track-artist">${track.artistName}</p>
-                <audio id="main-audio-player" class="custom-audio-player" controls>
-                    <source src="${track.previewUrl}" type="audio/m4a">
-                </audio>
-            </div>
+    trackName.innerText = track.trackName;
+    artistName.innerText = track.artistName;
+    statusText.innerText = 'Şu An Çalıyor';
 
-            <button id="heart-btn" class="action-icon-btn ${isFav ? 'active' : ''}" title="Favorilere Ekle">
-                ${isFav ? icons.heartSolid : icons.heartOutline}
-            </button>
-        </div>
-    `;
+    audioElement.src = track.previewUrl;
+    playerZone.classList.remove('hidden');
 
-    const audioEl = document.getElementById('main-audio-player');
-    if (audioEl) {
-        audioEl.play().catch(e => console.log("Otomatik çalma engellendi.", e));
-    }
+    audioElement.play().catch(() => {
+        statusText.innerText = 'Oynatmaya Basın';
+    });
 
-    document.getElementById('heart-btn').addEventListener('click', () => toggleFavorite(track));
+    checkHeartState();
 }
 
-function toggleFavorite(track) {
-    const index = favorites.findIndex(item => item.trackId === track.trackId);
+// Favoriler & Paylaşım
+heartBtn.addEventListener('click', () => {
+    if (!currentTrack) return;
 
+    const index = favorites.findIndex(t => t.trackId === currentTrack.trackId);
     if (index > -1) {
         favorites.splice(index, 1);
     } else {
         favorites.push({
-            trackId: track.trackId,
-            trackName: track.trackName,
-            artistName: track.artistName,
-            artworkUrl: track.artworkUrl100,
-            previewUrl: track.previewUrl
+            trackId: currentTrack.trackId,
+            trackName: currentTrack.trackName,
+            artistName: currentTrack.artistName,
+            artworkUrl: getHighResArtwork(currentTrack.artworkUrl100 || currentTrack.artworkUrl60),
+            previewUrl: currentTrack.previewUrl
         });
     }
 
-    localStorage.setItem('vibes_favorites', JSON.stringify(favorites));
-    updateFavCount();
-
-    if (currentTrack && currentTrack.trackId === track.trackId) {
-        renderPlayer(currentTrack);
-    }
-    renderFavList();
-}
-
-function updateFavCount() {
-    favCount.innerText = favorites.length;
-}
-
-openFavsBtn.addEventListener('click', () => {
-    renderFavList();
-    favModal.classList.remove('hidden');
+    localStorage.setItem('vibes_favorites_v4', JSON.stringify(favorites));
+    updateFavBadges();
+    checkHeartState();
 });
 
-closeFavsBtn.addEventListener('click', () => {
-    favModal.classList.add('hidden');
+shareBtn.addEventListener('click', () => {
+    if (!currentTrack) return;
+    navigator.clipboard.writeText(`${currentTrack.trackName} - ${currentTrack.artistName}`);
+    statusText.innerText = 'Kopyalandı!';
+    setTimeout(() => { statusText.innerText = 'Şu An Çalıyor'; }, 2000);
 });
 
-function renderFavList() {
+function checkHeartState() {
+    if (!currentTrack) return;
+    const isFav = favorites.some(t => t.trackId === currentTrack.trackId);
+    heartBtn.classList.toggle('active-heart', isFav);
+}
+
+function updateFavBadges() {
+    favCountBadge.innerText = favorites.length;
+    favCountMobile.innerText = favorites.length;
+}
+
+// Modal Kontrolleri
+const toggleModal = (show) => {
+    if (show) renderFavoritesList();
+    favModal.classList.toggle('hidden', !show);
+};
+
+openFavsBtn.addEventListener('click', () => toggleModal(true));
+mobileFavBtn.addEventListener('click', () => toggleModal(true));
+closeModalBtn.addEventListener('click', () => toggleModal(false));
+
+function renderFavoritesList() {
     if (favorites.length === 0) {
-        favList.innerHTML = '<p style="text-align:center; color:#666666; padding:20px; font-size:12px;">Henüz favori şarkı eklemedin.</p>';
+        favListContainer.innerHTML = '<p style="text-align:center; color:var(--text-sub); padding:20px;">Henüz favori şarkı eklemedin.</p>';
         return;
     }
 
-    favList.innerHTML = favorites.map(track => `
+    favListContainer.innerHTML = favorites.map(track => `
         <div class="fav-item">
-            <img src="${track.artworkUrl}" alt="${track.trackName}">
+            <img src="${track.artworkUrl}" alt="Cover">
             <div class="fav-info">
                 <div class="fav-title">${track.trackName}</div>
                 <div class="fav-artist">${track.artistName}</div>
             </div>
-            <button class="fav-icon-btn" onclick="playFavTrack('${track.previewUrl}')" title="Çal">
-                ${icons.play}
-            </button>
-            <button class="fav-icon-btn remove-btn" onclick="removeFav(${track.trackId})" title="Sil">
-                ${icons.trash}
-            </button>
+            <div class="fav-actions">
+                <button onclick="playFromFavList(${track.trackId})">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                </button>
+                <button onclick="removeFromFavList(${track.trackId})">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
         </div>
     `).join('');
 }
 
-window.removeFav = function(trackId) {
-    favorites = favorites.filter(item => item.trackId !== trackId);
-    localStorage.setItem('vibes_favorites', JSON.stringify(favorites));
-    updateFavCount();
-    renderFavList();
-    if (currentTrack && currentTrack.trackId === trackId) {
-        renderPlayer(currentTrack);
+window.playFromFavList = function(trackId) {
+    const track = favorites.find(t => t.trackId === trackId);
+    if (track) {
+        currentTrack = track;
+        displayTrack(track);
+        toggleModal(false);
     }
 };
 
-window.playFavTrack = function(url) {
-    const audioEl = document.getElementById('main-audio-player');
-    if (audioEl) {
-        audioEl.src = url;
-        audioEl.play();
-    } else {
-        alert("Önce ana ekranda bir kez arama yapın.");
-    }
+window.removeFromFavList = function(trackId) {
+    favorites = favorites.filter(t => t.trackId !== trackId);
+    localStorage.setItem('vibes_favorites_v4', JSON.stringify(favorites));
+    updateFavBadges();
+    renderFavoritesList();
+    checkHeartState();
 };
